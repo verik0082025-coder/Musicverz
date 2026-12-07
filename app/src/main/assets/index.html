@@ -125,7 +125,24 @@ function showHome(btn){
  </div></section><h2 id="listTitle">Популярное сейчас</h2><div id="tracks"></div>`;
  loadTrending();
 }
-async function showFavorites(btn){activate(btn);document.getElementById('screen').innerHTML='<div class="greet">Избранное</div><div class="sub">Треки, которые ты сохранил</div><div id="tracks"></div>';if(!favorites.length){document.getElementById('tracks').innerHTML='<div class="empty">Пока пусто. Добавляй треки сердечком.</div>';return}try{const arr=await Promise.all(favorites.map(id=>request('/tracks/'+encodeURIComponent(id))));render(arr.map(x=>x.data).filter(Boolean))}catch(e){document.getElementById('tracks').innerHTML='<div class="empty">Не удалось загрузить избранное.</div>'}}
+async function showFavorites(btn){
+ activate(btn);
+ const screen=document.getElementById('screen');
+ screen.innerHTML='<div class="greet">Избранное</div><div class="sub">Треки, которые ты сохранил</div><div id="tracks"><div class="empty">Загружаем избранное…</div></div>';
+ const el=document.getElementById('tracks');
+ if(!favorites.length){el.innerHTML='<div class="empty">Пока пусто. Добавляй треки сердечком.</div>';return}
+ const found=new Map();
+ const communityIds=favorites.filter(id=>String(id).startsWith('community:')).map(id=>String(id).slice(10));
+ const audiusIds=favorites.filter(id=>!String(id).startsWith('community:')).map(String);
+ const jobs=[];
+ if(audiusIds.length)jobs.push((async()=>{const d=await request('/tracks?ids='+encodeURIComponent(audiusIds.join(',')));(d.data||[]).forEach(t=>found.set(String(t.id),t))})());
+ if(communityIds.length)jobs.push((async()=>{const c=sb();const params=new URLSearchParams({select:'*',id:'in.('+communityIds.join(',')+')'});const response=await fetch(c.url+'/rest/v1/community_tracks?'+params,{headers:{apikey:c.key,Authorization:'Bearer '+c.key,Accept:'application/json'}});if(!response.ok)throw Error('VERZU catalog HTTP '+response.status);(await response.json()).forEach(t=>found.set('community:'+String(t.id),({...t,id:'community:'+t.id,community:true,audio_url:c.url+'/storage/v1/object/public/verzu-tracks/'+t.audio_path,user:{name:t.artist},cover_url:t.cover_url||''})))})());
+ const settled=await Promise.allSettled(jobs);
+ const list=favorites.map(id=>found.get(String(id))).filter(Boolean);
+ if(list.length){render(list);return}
+ const errors=settled.filter(x=>x.status==='rejected');
+ el.innerHTML='<div class="empty">'+(errors.length?'Не удалось загрузить сохранённые треки. Проверь интернет и попробуй ещё раз.':'Сохранённые треки не найдены. Возможно, источник удалил их.')+'</div>';
+}
 function showProfile(btn){activate(btn);const s=document.getElementById('screen');if(user){s.innerHTML='<div class="greet">Профиль</div><div class="sub">Аккаунт на этом устройстве</div><div class="auth"><h2>'+esc(user.name)+'</h2><p class="artist">'+esc(user.email)+'</p><button class="primary" onclick="logout()">Выйти</button><p class="small">Этот профиль хранится локально на телефоне. Для синхронизации между устройствами понадобится сервер аккаунтов.</p></div>';addDevEntry();addSoundStudio();return}s.innerHTML='<div class="greet">Твой профиль</div><div class="sub">Создай локальный аккаунт VERZU MUSIC</div><div class="auth"><div id="authTitle"><h2>Регистрация</h2></div><input class="field" id="name" placeholder="Имя пользователя"><input class="field" id="email" placeholder="Электронная почта"><input class="field" id="pass" type="password" placeholder="Пароль"><button class="primary" onclick="register()">Создать аккаунт</button><button class="link" onclick="login()">Уже есть аккаунт? Войти</button><p class="small">Пока аккаунт хранится только на этом телефоне. Не используй пароль от других сервисов.</p></div>';addDevEntry();addSoundStudio()}
 
 
