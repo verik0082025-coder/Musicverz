@@ -21,6 +21,7 @@ Deno.serve(async (req) => {
 
     const form = await req.formData();
     if (String(form.get("code") || "") !== adminCode) return json({ error: "Неверный код разработчика" }, 401);
+    if (String(form.get("action") || "") === "verify") return json({ ok: true });
 
     const title = String(form.get("title") || "").trim().slice(0, 120);
     const artist = String(form.get("artist") || "Неизвестный исполнитель").trim().slice(0, 120);
