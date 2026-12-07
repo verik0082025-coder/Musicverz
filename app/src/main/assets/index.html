@@ -20,15 +20,41 @@ nav button{background:none;border:0;color:#969aaa;font-size:11px;display:flex;fl
 .empty{padding:25px 10px;text-align:center;color:var(--muted);background:#171923;border-radius:16px}
 .auth{max-width:440px;margin:15px auto;padding:18px;background:var(--panel);border-radius:18px}.auth .field{margin:7px 0}.auth button{width:100%;padding:14px;margin-top:10px}.link{background:none;border:0;color:var(--green);padding:14px}
 .small{color:var(--muted);font-size:11px;line-height:1.5;margin-top:18px}.devbox{margin:14px 0;padding:16px;background:#171923;border:1px solid #34394a;border-radius:16px}.devbox h2{margin-top:0}.devbox .field{margin:6px 0}.devbox button{width:100%;padding:14px;margin-top:8px}.devhint{color:#a6f36b;font-size:12px;margin:8px 0}
+/* VERZU WINTER / NEW YEAR THEME */
+:root{--bg:#07120f;--panel:#101f1b;--muted:#a8b8b0;--green:#a8f06a;--purple:#9a78ff;--gold:#ffd978;--red:#ff6677}
+body{background:radial-gradient(ellipse at 50% -15%,#1d4939 0%,#0b1c17 42%,#060d0b 100%);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:6;opacity:.3;background-image:radial-gradient(2px 2px at 12% 18%,#fff 98%,transparent),radial-gradient(2px 2px at 72% 32%,#dfffea 98%,transparent),radial-gradient(1.5px 1.5px at 42% 72%,#fff 98%,transparent),radial-gradient(2px 2px at 88% 82%,#fff 98%,transparent);background-size:190px 190px;animation:snowDrift 13s linear infinite}
+@keyframes snowDrift{from{background-position:0 -190px}to{background-position:0 190px}}
+header{position:relative;padding-top:30px}
+header:before{content:"";position:absolute;left:8px;right:8px;top:7px;height:13px;border-top:2px solid #718b64;border-radius:50%;background:radial-gradient(circle at 5% 100%,#ff6476 0 3px,transparent 4px),radial-gradient(circle at 17% 100%,#ffe28a 0 3px,transparent 4px),radial-gradient(circle at 29% 100%,#8df2b1 0 3px,transparent 4px),radial-gradient(circle at 41% 100%,#9e8aff 0 3px,transparent 4px),radial-gradient(circle at 53% 100%,#ff6476 0 3px,transparent 4px),radial-gradient(circle at 65% 100%,#ffe28a 0 3px,transparent 4px),radial-gradient(circle at 77% 100%,#8df2b1 0 3px,transparent 4px),radial-gradient(circle at 89% 100%,#9e8aff 0 3px,transparent 4px);filter:drop-shadow(0 0 5px #ffe28a);animation:twinkle 2.8s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.65}to{opacity:1}}
+.logo{letter-spacing:.4px;text-shadow:0 0 18px #65d99a55}.logo span{color:var(--gold)}
+.pill{background:#17342a;border-color:#41664d;color:#e5f7df}
+main{position:relative;z-index:1}
+.greet{background:linear-gradient(90deg,#fff 5%,#ffe4a0 48%,#b5ffd0 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#b4c9bd}
+.search input,.field{background:#10231d;border-color:#345344}
+.search input:focus,.field:focus{border-color:#a8f06a;box-shadow:0 0 0 3px #a8f06a20}
+.search button,.primary{background:linear-gradient(135deg,#b6f477,#70d69a);box-shadow:0 5px 18px #7ce69a22}
+.track{border-bottom-color:#294237}.cover{border:1px solid #54725c;box-shadow:0 4px 14px #0005}
+.play{background:#1b382d;color:#ffe08b;border:1px solid #355846}
+nav{background:#0b1915ed;border-top-color:#31503e;backdrop-filter:blur(16px)}nav button.active{color:#ffe08b}
+.player{background:#10251d;border-color:#52765a;box-shadow:0 8px 28px #0008}.player img{border:1px solid #9bc78a}
+.empty,.auth,.devbox{background:#102019;border:1px solid #2d5140}.devhint{color:#b7f68b}
+.hifi-toggle{border:1px solid #7d8751;background:linear-gradient(135deg,#263d2b,#4a3d20);color:#ffe08b;border-radius:18px;padding:8px 11px;font-size:11px;font-weight:900;letter-spacing:.7px;box-shadow:0 0 14px #ffe08a18}
+.hifi-toggle.on{background:linear-gradient(135deg,#c8ff91,#ffe08a);color:#142018;border-color:#ffe08a;box-shadow:0 0 18px #ffe08a55}
+.holiday-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid #3c674c;background:#143326;color:#c7f5cb;padding:7px 11px;border-radius:20px;font-size:11px;margin:2px 0 10px}
+.holiday-tag span{color:#ffe08a}.quality-note{font-size:11px;color:#a8b8b0;margin:6px 0 14px;line-height:1.45}
+
 </style>
 </head>
 <body>
-<header><div class="logo">VERZU <span>MUSIC</span></div><div class="pill" id="accountPill">Гость</div></header>
+<header><div class="logo">VERZU <span>MUSIC</span></div><div style="display:flex;align-items:center;gap:7px"><button class="hifi-toggle" id="hifiToggle" onclick="toggleHifi()">HI-FI OFF</button><div class="pill" id="accountPill">Гость</div></div></header>
 <main id="screen">
- <div class="greet">Твоя музыка.</div><div class="sub">Открывай новые треки каждый день</div>
+ <div class="holiday-tag">❄ <span>NEW YEAR EDITION</span> · зимнее настроение</div><div class="greet">Твоя музыка.</div><div class="sub">Открывай новые треки каждый день</div><div class="quality-note" id="qualityNote">Приложение не перекодирует аудио · качество зависит от исходного потока</div>
  <div class="search"><input id="query" placeholder="Трек, исполнитель..." autocomplete="off"><button onclick="searchTracks()">Найти</button></div>
  <h2 id="listTitle">Популярное сейчас</h2><div id="tracks"><div class="empty">Загружаем музыку…</div></div>
- <div class="small">Каталог Audius: доступность отдельных треков зависит от настроек автора и региона. VERZU MUSIC не загружает и не хранит аудиофайлы.</div>
+ <div class="small">Каталог VERZU MUSIC + Audius. Загруженные разработчиком треки доступны всем пользователям.</div>
 </main>
 <div class="player" id="player"><img id="pCover" alt=""><div class="meta"><div class="title" id="pTitle">Не играет</div><div class="artist" id="pArtist"></div></div><button onclick="togglePlay()" id="pToggle">▶</button></div>
 <nav><button class="active" onclick="showHome(this)"><b>⌕</b>Поиск</button><button onclick="showFavorites(this)"><b>♡</b>Избранное</button><button onclick="showProfile(this)"><b>◎</b>Профиль</button></nav>
@@ -47,6 +73,8 @@ async function request(path){const r=await fetch(API+path);if(!r.ok)throw Error(
 async function searchTracks(){const q=document.getElementById('query').value.trim();if(!q)return;document.getElementById('listTitle').textContent='Результаты поиска';document.getElementById('tracks').innerHTML='<div class="empty">Ищем треки…</div>';let own=[];try{own=await communitySearch(q)}catch(e){}try{const d=await request('/tracks/search?query='+encodeURIComponent(q)+'&limit=25');render([...own,...(d.data||[])]);if(!own.length&&!d.data?.length)document.getElementById('tracks').innerHTML='<div class="empty">Ничего не найдено.</div>'}catch(e){if(own.length)render(own);else document.getElementById('tracks').innerHTML='<div class="empty">Не удалось подключиться к каталогу. Проверь интернет и попробуй снова.</div>';}}
 async function loadTrending(){try{const d=await request('/tracks/trending?limit=20');render(d.data||[])}catch(e){document.getElementById('tracks').innerHTML='<div class="empty">Каталог временно недоступен. Введи название трека и попробуй ещё раз.</div>'}}
 function playTrack(i){const t=results[i];if(!t)return;current=t;audio.src=t.community?t.audio_url:API+'/tracks/'+encodeURIComponent(t.id)+'/stream';audio.play().catch(()=>alert('Не удалось запустить трек. Возможно, он недоступен для прослушивания.'));document.getElementById('player').style.display='flex';document.getElementById('pTitle').textContent=t.title;document.getElementById('pArtist').textContent=t.user?.name||'';document.getElementById('pCover').src=cover(t);document.getElementById('pToggle').textContent='Ⅱ'}
+let hifiEnabled=false;
+function toggleHifi(){hifiEnabled=!hifiEnabled;audio.preload=hifiEnabled?"auto":"none";const b=document.getElementById("hifiToggle");if(b){b.textContent=hifiEnabled?"HI-FI ON":"HI-FI OFF";b.classList.toggle("on",hifiEnabled)}const n=document.getElementById("qualityNote");if(n)n.textContent=hifiEnabled?"HI-FI режим: приложение не перекодирует поток. Реальное качество ограничено исходным файлом или потоком.":"Приложение не перекодирует аудио · качество зависит от исходного потока";}
 function togglePlay(){if(audio.paused){audio.play();document.getElementById('pToggle').textContent='Ⅱ'}else{audio.pause();document.getElementById('pToggle').textContent='▶'}}
 audio.addEventListener('ended',()=>document.getElementById('pToggle').textContent='▶');
 function favorite(i){const t=results[i];if(!t)return;if(favorites.includes(t.id))favorites=favorites.filter(x=>x!==t.id);else favorites.push(t.id);localStorage.setItem('vz_favs',JSON.stringify(favorites));render(results)}
