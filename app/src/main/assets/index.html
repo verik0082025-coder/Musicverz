@@ -67,13 +67,14 @@ nav{background:#0b1915ed;border-top-color:#31503e;backdrop-filter:blur(16px)}nav
  <div class="small">Каталог VERZU MUSIC + Audius. Загруженные разработчиком треки доступны всем пользователям.</div>
 </main>
 <div class="player" id="player"><img id="pCover" alt=""><div class="meta"><div class="title" id="pTitle">Не играет</div><div class="artist" id="pArtist"></div></div><button onclick="togglePlay()" id="pToggle">▶</button></div>
-<nav><button class="active" onclick="showHome(this)"><b>⌕</b>Поиск</button><button onclick="showFavorites(this)"><b>♡</b>Избранное</button><button onclick="showProfile(this)"><b>◎</b>Профиль</button></nav>
+<nav id="mainNav"><button type="button" class="active" data-tab="home"><b>⌕</b>Поиск</button><button type="button" data-tab="favorites"><b>♡</b>Избранное</button><button type="button" data-tab="profile"><b>◎</b>Профиль</button></nav>
 <audio id="audio" preload="none"></audio>
 <script>
 const API='https://api.audius.co/v1';
 const API_HOSTS=['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1'];
 const APP_NAME='VERZUMUSIC';
-let current=null, results=[], queue=[], currentIndex=-1, devCode='', favorites=JSON.parse(localStorage.getItem('vz_favs')||'[]'), user=JSON.parse(localStorage.getItem('vz_user')||'null');
+let current=null, results=[], queue=[], currentIndex=-1, devCode='', favorites=safeStoredJSON('vz_favs',[]), user=safeStoredJSON('vz_user',null);
+function safeStoredJSON(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value===null?fallback:value}catch(e){console.warn('VERZU storage reset:',key,e);localStorage.removeItem(key);return fallback}}
 localStorage.removeItem('vz_speed');localStorage.removeItem('vz_volume');localStorage.removeItem('vz_autoplay');localStorage.removeItem('vz_repeat');localStorage.removeItem('vz_shuffle');
 const audio=document.getElementById('audio');
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -126,6 +127,9 @@ function developerUploadScreen(){document.getElementById('screen').innerHTML='<d
 async function uploadCommunityTrack(){const c=sb(),title=document.getElementById('trackTitle').value.trim(),artist=document.getElementById('trackArtist').value.trim(),file=document.getElementById('trackFile').files[0],status=document.getElementById('uploadStatus');if(!title||!file){status.textContent='Укажи название и выбери аудиофайл.';return}const fd=new FormData();fd.append('code',devCode);fd.append('title',title);fd.append('artist',artist||'Неизвестный исполнитель');fd.append('cover',document.getElementById('trackCover').value.trim());fd.append('audio',file);status.textContent='Загружаем песню…';try{const r=await fetch(c.url+'/functions/v1/upload-track',{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.key},body:fd});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка загрузки');status.textContent='Песня опубликована в общем каталоге.';document.getElementById('trackTitle').value='';document.getElementById('trackArtist').value='';document.getElementById('trackFile').value=''}catch(e){status.textContent=e.message||'Не удалось загрузить песню.'}}
 
 function updateAccount(){document.getElementById('accountPill').textContent=user?user.name:'Гость'}
-document.getElementById('query').addEventListener('keydown',e=>{if(e.key==='Enter')searchTracks()});updateAccount();loadTrending();
+document.addEventListener('click',e=>{const btn=e.target.closest('#mainNav button');if(!btn)return;const tab=btn.dataset.tab;document.querySelectorAll('#mainNav button').forEach(x=>x.classList.toggle('active',x===btn));if(tab==='home')showHome(btn);else if(tab==='favorites')showFavorites(btn);else if(tab==='profile')showProfile(btn)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='query')searchTracks()});
+window.addEventListener('error',e=>{console.error('VERZU JS error',e.message,e.filename,e.lineno);const el=document.getElementById('tracks');if(el&&!el.textContent.trim())el.innerHTML='<div class="empty">Ошибка приложения. Перезапусти VERZU MUSIC.</div>'});
+updateAccount();loadTrending();
 </script>
 </body></html>
