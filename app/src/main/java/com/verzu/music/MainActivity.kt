@@ -7,17 +7,13 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.ValueCallback
 import android.net.Uri
+import android.content.Intent
 import android.graphics.Color
-import androidx.activity.result.contract.ActivityResultContracts
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
-
-    private val filePickerLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        filePathCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
-        filePathCallback = null
-    }
+    private val filePickerRequest = 4107
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,13 +36,27 @@ class MainActivity : Activity() {
             ): Boolean {
                 filePathCallback?.onReceiveValue(null)
                 filePathCallback = callback
-                filePickerLauncher.launch("audio/*")
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    type = "audio/*"
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                }
+                startActivityForResult(Intent.createChooser(intent, "Выбери песню"), filePickerRequest)
                 return true
             }
         }
         webView.webViewClient = WebViewClient()
         setContentView(webView)
         webView.loadUrl("file:///android_asset/index.html")
+    }
+
+    @Deprecated("Deprecated in Android API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == filePickerRequest) {
+            val uri = if (resultCode == RESULT_OK) data?.data else null
+            filePathCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+            filePathCallback = null
+        }
     }
 
     override fun onBackPressed() {
